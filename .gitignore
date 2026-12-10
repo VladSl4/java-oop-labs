@@ -1,0 +1,14 @@
+### IntelliJ IDEA ###
+.idea/workspace.xml
+.idea/shelf/
+out/
+.kotlin
+
+### LaTeX ###
+lab*/report/report.pdf
+*.aux
+*.log
+*.xdv
+
+### Mac OS ###
+.DS_Store

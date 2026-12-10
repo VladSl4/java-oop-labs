@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage{labreport}
+\renewcommand{\labnumber}{3}
+\renewcommand{\labtopic}{Робота з умовними операторами}
+
+\begin{document}
+\maketitlepage
+
+\textbf{Завдання}
+
+Локатор може бути орієнтований на одну зі сторін світу («N»~--- північ, «S»~--- південь,
+«W»~--- захід, «E»~--- схід) і може приймати команди: «1»~--- поворот праворуч ($90^\circ$),
+«$-1$»~--- поворот ліворуч ($-90^\circ$), «2»~--- поворот у зворотний бік ($180^\circ$). Вхідна
+орієнтація локатора~--- «N». Визначити орієнтацію локатора після виконання послідовності команд
+$N_1$, $N_2$, що вводяться з клавіатури.
+
+\textbf{Мета роботи:} навчитися використовувати умовні оператори \texttt{if-else}, оператор
+вибору \texttt{switch} (класичну форму і switch-вираз) та тернарний оператор \texttt{?:}.
+
+\section{Алгоритм розв'язання}
+
+Орієнтацію зберігаємо в змінній типу \texttt{char} (\texttt{'N'}, \texttt{'E'}, \texttt{'S'},
+\texttt{'W'}). Сторони світу за годинниковою стрілкою йдуть у порядку
+N $\to$ E $\to$ S $\to$ W $\to$ N, тому:
+\begin{itemize}
+  \item поворот праворуч~--- перехід до наступної сторони за годинниковою стрілкою (метод
+        \texttt{turnRight}, реалізований оператором \texttt{switch});
+  \item поворот ліворуч~--- перехід у зворотному напрямку (метод \texttt{turnLeft}, реалізований
+        ланцюжком \texttt{if-else if});
+  \item поворот на $180^\circ$~--- два повороти праворуч поспіль.
+\end{itemize}
+Метод \texttt{execute(direction, command)} за допомогою \texttt{switch} вибирає потрібну дію; для
+невідомої команди повертається ознака помилки \texttt{'?'}. Перед зчитуванням команди методом
+\texttt{hasNextInt()} перевіряється, що введено ціле число. Назви сторін світу визначаються
+вкладеними тернарними операторами, назви команд~--- switch-виразом.
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Орієнтація & Команда 1 & Команда $-1$ & Команда 2 \\ \hline
+N & E & W & S \\ \hline
+E & S & N & W \\ \hline
+S & W & E & N \\ \hline
+W & N & S & E \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Блок-схема алгоритму}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[fc-term] (start) {Початок};
+  \node[fc-proc, below=of start] (init) {$d$ = 'N', $i = 1$};
+  \node[fc-dec, below=0.6cm of init] (loop) {$i \le 2$?};
+  \node[fc-io, below=0.7cm of loop] (in) {Введення команди $c$};
+  \node[fc-dec, below=0.6cm of in] (sw) {$c$ = ?};
+  \node[fc-proc, below=1.0cm of sw] (right) {$d$ = turnRight($d$)};
+  \node[fc-proc, left=0.4cm of right] (left) {$d$ = turnLeft($d$)};
+  \node[fc-proc, right=0.4cm of right] (back) {$d$ = turnRight(\\turnRight($d$))};
+  \node[fc-proc, below=0.6cm of right] (inc) {$i = i + 1$};
+  \node[fc-io, below=1.0cm of inc] (out) {Виведення $d$};
+  \node[fc-term, below=of out] (end) {Кінець};
+
+  \draw[fc-arrow] (start) -- (init);
+  \draw[fc-arrow] (init) -- (loop);
+  \draw[fc-arrow] (loop) -- node[right,font=\small]{так} (in);
+  \draw[fc-arrow] (in) -- (sw);
+  \draw[fc-arrow] (sw) -- node[right,font=\small]{1} (right);
+  \draw[fc-arrow] (sw.west) -| node[above,pos=0.25,font=\small]{$-1$} (left);
+  \draw[fc-arrow] (sw.east) -| node[above,pos=0.25,font=\small]{2} (back);
+  \draw[fc-arrow] (left) |- (inc);
+  \draw[fc-arrow] (right) -- (inc);
+  \draw[fc-arrow] (back) |- (inc);
+  \draw[fc-arrow] (inc.south) -- ++(0,-0.35) -| ([xshift=-0.6cm]left.west) |- (loop.west);
+  \draw[fc-arrow] (loop.east) -- node[above,font=\small]{ні} ([xshift=0.6cm]back.east |- loop.east) |- (out.east);
+  \draw[fc-arrow] (out) -- (end);
+\end{tikzpicture}
+
+{\small На схемі не показано гілку некоректної команди: при $c \notin \{1, -1, 2\}$ виводиться
+повідомлення про помилку і програма завершується.}
+\end{center}
+
+\section{Програмна реалізація}
+
+\javafile{Lab3.java}{../src/ua/opu/slabidker/lab3/Lab3.java}
+
+\section{Результати виконання}
+
+Поворот праворуч, потім розворот: N $\to$ E $\to$ W.
+\consoleoutput{output1.txt}
+Два повороти ліворуч еквівалентні розвороту: N $\to$ W $\to$ S.
+\consoleoutput{output2.txt}
+Обробка некоректної команди:
+\consoleoutput{output3.txt}
+
+\end{document}

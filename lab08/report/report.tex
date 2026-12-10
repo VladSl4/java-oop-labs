@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage{labreport}
+\renewcommand{\labnumber}{8}
+\renewcommand{\labtopic}{Цілісність класів та наслідування}
+
+\begin{document}
+\maketitlepage
+
+\textbf{Завдання}
+
+Визначити ієрархію класів відповідно до варіанта завдання. Загальні поля і методи класів мають
+бути описані в базовому класі. Кожен клас має містити поля, що характеризують його, і методи
+доступу до всіх його полів. У конструкторах похідних класів має бути реалізована можливість
+налаштування базових класів, а в інших методах~--- виклики загальних методів базових класів.
+Додати в кожен клас перевантажені конструктори, зокрема конструктор за замовчуванням і
+конструктор, що приймає об'єкт базового класу. Реалізувати конструктори так, щоб була можливість
+каскадного їх виконання. У класах мають бути реалізовані перевизначені методи, що конкретизують
+поведінку нащадка. Для використання у програмі створити екземпляр базового класу і з усіма
+дочірніми класами працювати через нього. Використовувати модифікатори \texttt{abstract},
+\texttt{static}, \texttt{final}, \texttt{public}, \texttt{private} і \texttt{protected}, ключові
+слова \texttt{this} і \texttt{super}. Додати перевизначення методів \texttt{toString()} і
+\texttt{equals()}. Обробити ситуацію видалення об'єкта певного класу з пам'яті.
+
+\textbf{Завдання варіанта.} Створити клас \texttt{Flower}, який містить змінні країна, виробник,
+термін зберігання в днях, ціна. Створити класи, що розширюють клас \texttt{Flower} (троянди,
+гвоздики, тюльпани, хризантеми, орхідеї, кактуси тощо). Зібрати 3 букети (з використанням масивів)
+з визначенням їх вартості. У букет може входити декілька квітів різного типу (окрім кактуса, який
+може йти лише окремо). Також підрахувати кількість проданих квітів (з використанням статичної
+змінної).
+
+\textbf{Мета роботи:} засвоїти механізм наслідування, перевизначення методів, поліморфізм
+(динамічну диспетчеризацію), використання модифікаторів \texttt{abstract}, \texttt{final},
+\texttt{static}, \texttt{protected}.
+
+\section{Ієрархія класів}
+
+\begin{center}
+\begin{tikzpicture}[
+  cls/.style={draw, rectangle, align=center, font=\small, minimum height=0.8cm, inner sep=3pt},
+  inh/.style={-{Triangle[open,length=2.6mm,width=2.6mm]}}]
+  \node[cls] (plant) {\textit{Plant} (abstract)\\ \texttt{name}, \textit{careTips()}};
+  \node[cls, below=0.7cm of plant] (flower) {\textbf{Flower}\\ \texttt{country, producer,}\\
+        \texttt{storageDays, price}\\ \texttt{static soldCount}};
+  \node[cls, below=1.3cm of flower, xshift=-6.0cm] (rose) {Rose\\ \texttt{stemLength, thorns}};
+  \node[cls, right=0.25cm of rose] (carn) {Carnation\\ \texttt{color}};
+  \node[cls, right=0.25cm of carn] (tulip) {Tulip\\ \texttt{variety}};
+  \node[cls, right=0.25cm of tulip] (chr) {Chrysanthemum\\ \texttt{headDiameter}};
+  \node[cls, right=0.25cm of chr] (orch) {Orchid\\ \texttt{blossoms}};
+  \node[cls, right=0.25cm of orch] (cact) {Cactus (final)\\ \texttt{height}};
+  \node[cls, right=1.4cm of flower] (bq) {Bouquet\\ \texttt{Flower[] flowers}};
+  \draw[inh] (flower) -- (plant);
+  \foreach \c in {rose,carn,tulip,chr,orch,cact} \draw[inh] (\c.north) -- ++(0,0.45) -| (flower.south);
+  \draw[-{Diamond[open,length=3mm]}] (flower.east) -- node[above,font=\scriptsize]{0..*} (bq.west);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \texttt{Plant}~--- абстрактний клас-вершина ієрархії з \texttt{protected} полем
+        \texttt{name} і абстрактним методом \texttt{careTips()}.
+  \item \texttt{Flower}~--- конкретний базовий клас квітки (його екземпляр створюється в
+        програмі): загальні поля, методи доступу, статичні лічильники створених і проданих квітів,
+        \texttt{final}-метод \texttt{getPrice()}, перевизначені \texttt{toString()},
+        \texttt{equals()}, \texttt{hashCode()}.
+  \item Шість похідних класів додають власні поля і перевизначають \texttt{careTips()} (троянда
+        розширює базову пораду викликом \texttt{super.careTips()}) та \texttt{toString()}
+        (доповнюють результат \texttt{super.toString()}).
+  \item \texttt{Cactus} оголошено \texttt{final}; він перевизначає метод
+        \texttt{canBeInBouquet()}, що повертає \texttt{false}, тому букет відмовляється його
+        приймати, а продати кактус можна лише окремо (\texttt{sell()}).
+  \item \texttt{Bouquet}~--- букет на основі масиву \texttt{Flower[]} (розширюється через
+        \texttt{Arrays.copyOf}); вартість = сума цін квітів + оформлення; при продажі букета
+        кількість його квітів додається до статичного лічильника \texttt{Flower.soldCount};
+        повторний продаж того самого букета не зараховується.
+\end{itemize}
+
+\textbf{Конструктори.} У кожному класі є конструктор за замовчуванням, конструктори з параметрами і
+конструктор, що приймає об'єкт базового класу (\texttt{Rose(Flower base, int stemLength)} копіює
+властивості переданої квітки викликом \texttt{super(base)}). Конструктори виконуються каскадно:
+\texttt{Rose()} $\to$ \texttt{this("Троянда", 60)} $\to$ \texttt{this(..., stemLength, true)}
+$\to$ \texttt{super(name, country, producer, days, price)} $\to$ \texttt{Plant(name)}.
+
+\textbf{Порівняння об'єктів.} \texttt{equals()} порівнює клас об'єктів через \texttt{getClass()}
+(троянда не дорівнює квітці з тими самими полями) і всі поля; похідні класи викликають
+\texttt{super.equals()} і порівнюють власні поля. Разом з \texttt{equals()} узгоджено
+перевизначено \texttt{hashCode()}.
+
+\textbf{Видалення об'єкта з пам'яті.} Метод \texttt{finalize()} у сучасних версіях Java
+застарілий і позначений до видалення, тому використано рекомендований механізм
+\texttt{java.lang.ref.Cleaner}: кожна квітка в конструкторі реєструє дію, яку збирач сміття
+виконає після того, як об'єкт стане недосяжним. Дія не містить посилання на сам об'єкт (лише
+його назву і номер), інакше він ніколи не став би недосяжним. У програмі посилання обнуляються і
+викликається \texttt{System.gc()}.
+
+\section{Програмна реалізація}
+
+\javafile{Plant.java}{../src/ua/opu/slabidker/lab8/Plant.java}
+\javafile{Flower.java}{../src/ua/opu/slabidker/lab8/Flower.java}
+\javafile{Rose.java}{../src/ua/opu/slabidker/lab8/Rose.java}
+\javafile{Carnation.java}{../src/ua/opu/slabidker/lab8/Carnation.java}
+\javafile{Tulip.java}{../src/ua/opu/slabidker/lab8/Tulip.java}
+\javafile{Chrysanthemum.java}{../src/ua/opu/slabidker/lab8/Chrysanthemum.java}
+\javafile{Orchid.java}{../src/ua/opu/slabidker/lab8/Orchid.java}
+\javafile{Cactus.java}{../src/ua/opu/slabidker/lab8/Cactus.java}
+\javafile{Bouquet.java}{../src/ua/opu/slabidker/lab8/Bouquet.java}
+\javafile{Lab8.java}{../src/ua/opu/slabidker/lab8/Lab8.java}
+
+\section{Результати виконання}
+
+\smallconsoleoutput{output1.txt}
+
+Букети не потрапили до збирача сміття, оскільки на них ще є посилання з масиву
+\texttt{bouquets}; видалено лише ті об'єкти, посилання на які було обнулено, а також тимчасові
+об'єкти. Порядок повідомлень визначається збирачем сміття.
+
+\end{document}

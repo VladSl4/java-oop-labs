@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage{labreport}
+\renewcommand{\labnumber}{7}
+\renewcommand{\labtopic}{Елементи ООП. Класи та об'єкти}
+
+\begin{document}
+\maketitlepage
+
+\textbf{Завдання}
+
+Відповідно до варіанта завдання створити класи та описати в них конструктори, що дозволяють при
+створенні нового об'єкта явно задавати його властивості. Структура класів має відповідати схемі:
+\begin{enumerate}
+  \item Серед конструкторів мають бути: конструктор без параметрів; конструктор з одним параметром;
+        конструктор зі змінною кількістю параметрів (два або більше); конструктори, які викликають
+        інші конструктори; конструктор копіювання.
+  \item Методи, що відповідають логіці завдання, зокрема методи без параметрів для виведення
+        інформації про об'єкт, а також методи отримання і встановлення значень полів.
+  \item Значення за замовчуванням для деяких полів і перевантажені методи з різною кількістю
+        параметрів.
+  \item Методи, які повертають об'єкти свого класу; коректна обробка ситуації, коли параметри мають
+        однакові імена з полями класу.
+  \item Статичний метод, що перевіряє, чи є деякий об'єкт тим, який описує клас.
+  \item Константи у вигляді полів, що не потребують існування об'єкта класу.
+  \item Обмеження можливості створення об'єктів класу за межами пакету.
+  \item Окремий клас, що відповідає за створення об'єктів за межами пакету; доступ до полів лише
+        через відкриті методи; неможливість створення об'єктів цього класу.
+  \item Метод без параметрів без реалізації, що виводить інформацію про клас; перевизначення його
+        за допомогою анонімних класів при створенні об'єктів.
+  \item Виклик цього методу у програмі.
+  \item Використання модифікаторів доступу там, де це логічно.
+\end{enumerate}
+
+\textbf{Завдання варіанта.} Створити клас \texttt{OfficeBuilding} офісної будівлі. Робота класу
+має бути заснована на масиві поверхів. Номер офісу явно не зберігається. Нумерація офісів у
+будівлі наскрізна і починається з нуля. Створити приватні методи отримання, додавання та
+видалення елемента масиву за номером. Конструктор може приймати кількість поверхів і масив
+кількості офісів по поверхах; конструктор може приймати масив поверхів офісної будівлі. Створити
+методи отримання: загальної кількості поверхів, офісів, загальної площі приміщень і кількості
+кімнат будівлі; масиву поверхів; об'єкта поверху за номером; зміни поверху за номером; об'єкта
+офісу за номером у будівлі; зміни об'єкта офісу за номером; додавання офісу в будівлю за номером;
+видалення офісу за номером; \texttt{getBestSpace()}~--- найбільшого за площею офісу; масиву офісів,
+відсортованого за спаданням площ.
+
+\textbf{Мета роботи:} навчитися проєктувати класи, використовувати конструктори, інкапсуляцію,
+статичні члени, пакети і модифікатори доступу, анонімні класи.
+
+\section{Проєктування класів}
+
+Будівля складається з поверхів, а поверх~--- з офісів, тому створено три класи предметної
+області та клас-фабрику. Усі вони знаходяться в пакеті \texttt{ua.opu.slabidker.lab7.building},
+а головний клас \texttt{Lab7}~--- в іншому пакеті \texttt{ua.opu.slabidker.lab7}, що дозволяє
+перевірити обмеження доступу.
+
+\begin{center}
+\begin{tabular}{|l|p{11.6cm}|}
+\hline
+Клас & Призначення \\ \hline
+\texttt{Office} & офіс: площа і кількість кімнат, значення за замовчуванням 250~м² і 1 кімната \\ \hline
+\texttt{OfficeFloor} & поверх на основі масиву офісів \texttt{Office[]}: кількість офісів, площа,
+кімнати, отримання/зміна/додавання/видалення офісу, \texttt{getBestSpace()} \\ \hline
+\texttt{OfficeBuilding} & абстрактний клас будівлі на основі масиву поверхів
+\texttt{OfficeFloor[]} з наскрізною нумерацією офісів; абстрактний метод \texttt{printInfo()} \\ \hline
+\texttt{Buildings} & фабрика: єдиний спосіб створити офіси, поверхи та будівлі поза пакетом \\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Наскрізна нумерація.} Номер офісу в будівлі перетворюється на пару (номер поверху, номер
+офісу на поверсі) приватним методом \texttt{locate()}: від номера послідовно віднімається кількість
+офісів на поверхах, доки залишок не стане меншим за кількість офісів поточного поверху. Додавання
+офісу дозволяє номер, рівний кількості офісів (тоді офіс додається в кінець останнього поверху).
+
+\textbf{Робота з масивами.} Оскільки за умовою робота класів заснована на масивах, додавання і
+видалення елементів реалізовано в приватних методах (\texttt{getFloorElement},
+\texttt{addFloorElement}, \texttt{removeFloorElement} у будівлі та аналогічні в поверсі) створенням
+нового масиву на один елемент більшого/меншого і копіюванням частин методом
+\texttt{System.arraycopy()}. Методи, що повертають масиви, повертають їх копії, щоб зовнішній код
+не міг змінити внутрішній стан об'єкта. Сортування офісів за спаданням площі виконано алгоритмом
+вставок.
+
+\textbf{Виконання вимог.}
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{14.3cm}|}
+\hline
+№ & Реалізація \\ \hline
+1 & \texttt{OfficeBuilding()}~--- без параметрів; \texttt{OfficeBuilding(int floorsCount)}~--- один
+параметр; \texttt{OfficeBuilding(int floorsCount, int... officesPerFloor)} і
+\texttt{OfficeFloor(Office... offices)}~--- змінна кількість параметрів; виклики \texttt{this(...)}
+між конструкторами (\texttt{Office()} $\to$ \texttt{Office(double, int)}); конструктори копіювання
+\texttt{Office(Office)}, \texttt{OfficeFloor(OfficeFloor)}, \texttt{OfficeBuilding(OfficeBuilding)}
+(глибока копія). \\ \hline
+2 & методи завдання варіанта; \texttt{print()}, \texttt{printInfo()}, \texttt{toString()}; get/set
+для площі, кількості кімнат, назви будівлі. \\ \hline
+3 & константи \texttt{DEFAULT\_AREA}, \texttt{DEFAULT\_ROOMS}, \texttt{DEFAULT\_OFFICES},
+\texttt{DEFAULT\_NAME}; перевантажені \texttt{Office.set(double)} / \texttt{set(double, int)},
+\texttt{OfficeFloor.addOffice(Office)} / \texttt{addOffice(int, Office)}. \\ \hline
+4 & \texttt{Office.withArea(double area)}, \texttt{Office.copy()}, \texttt{OfficeFloor.copy()};
+параметри з іменами полів розрізняються через \texttt{this.area = area}. \\ \hline
+5 & \texttt{Office.isOffice(Object)}, \texttt{OfficeFloor.isOfficeFloor(Object)},
+\texttt{OfficeBuilding.isOfficeBuilding(Object)} з оператором \texttt{instanceof}. \\ \hline
+6 & \texttt{public static final} поля, доступні як \texttt{Office.DEFAULT\_AREA}. \\ \hline
+7 & усі конструктори класів предметної області мають пакетний доступ (без модифікатора). \\ \hline
+8 & \texttt{public final class Buildings} з приватним конструктором, що кидає
+\texttt{AssertionError}; усі поля класів \texttt{private}. \\ \hline
+9 & \texttt{public abstract void printInfo()} у \texttt{OfficeBuilding}; методи фабрики
+\texttt{detailedBuilding}, \texttt{briefBuilding}, \texttt{copyOf} створюють анонімні підкласи з
+різним форматом виведення. \\ \hline
+10 & \texttt{printInfo()} викликається в \texttt{Lab7} для кожної будівлі. \\ \hline
+11 & \texttt{private} для полів і службових методів, пакетний доступ для конструкторів,
+\texttt{public} для інтерфейсу класів. \\ \hline
+\end{longtable}
+
+Некоректні дані (від'ємна площа, неіснуючий номер, невідповідна довжина масиву) призводять до
+виключень \texttt{IllegalArgumentException} / \texttt{IndexOutOfBoundsException} з пояснювальним
+повідомленням.
+
+\section{Програмна реалізація}
+
+\javafile{building/Office.java}{../src/ua/opu/slabidker/lab7/building/Office.java}
+\javafile{building/OfficeFloor.java}{../src/ua/opu/slabidker/lab7/building/OfficeFloor.java}
+\javafile{building/OfficeBuilding.java}{../src/ua/opu/slabidker/lab7/building/OfficeBuilding.java}
+\javafile{building/Buildings.java}{../src/ua/opu/slabidker/lab7/building/Buildings.java}
+\javafile{Lab7.java}{../src/ua/opu/slabidker/lab7/Lab7.java}
+
+\section{Результати виконання}
+
+\consoleoutput{output1.txt}
+
+\end{document}

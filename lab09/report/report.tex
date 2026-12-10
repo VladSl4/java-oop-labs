@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage{labreport}
+\renewcommand{\labnumber}{9}
+\renewcommand{\labtopic}{Створення і використання інтерфейсів}
+
+\begin{document}
+\maketitlepage
+
+\textbf{Завдання}
+
+На підставі варіанта завдання виділити декілька інтерфейсів, що описують відповідну абстракцію.
+В інтерфейсі повинен бути як мінімум один метод за замовчуванням, один статичний і один
+приватний методи. У головному класі при створенні об'єктів класів використовувати, де це можливо,
+механізм динамічної диспетчеризації методів.
+
+\textbf{Завдання варіанта.} Створити інтерфейси «Ходьба», «Біг», «Плавання», «Політ» і зв'язати їх
+з класами «Людина», «Птах», «Звір», «Літак», «Поїзд». Додати до інтерфейсів методи за замовчуванням
+та приватні методи відповідно до логіки задачі. Реалізувати також два стандартні інтерфейси
+\texttt{Comparable} та \texttt{Cloneable} для об'єктів відповідних типів.
+
+\textbf{Мета роботи:} навчитися оголошувати і реалізовувати інтерфейси, використовувати методи за
+замовчуванням, статичні та приватні методи інтерфейсів, стандартні інтерфейси
+\texttt{Comparable} і \texttt{Cloneable}.
+
+\section{Проєктування}
+
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|l|l|l|l|}
+\hline
+Інтерфейс & Абстрактні & За замовчуванням & Статичний & Приватний \\ \hline
+\texttt{Walking}  & \texttt{walkSpeed()} & \texttt{walk(km)} & \texttt{distance(w, h)} & \texttt{formatHours(h)} \\ \hline
+\texttt{Running}  & \texttt{runSpeed()} & \texttt{run(km)} & \texttt{faster(a, b)} & \texttt{minutes(km)} \\ \hline
+\texttt{Swimming} & \texttt{swimSpeed()} & \texttt{swim}, \texttt{maxDepth} & \texttt{canDive(s)} & \texttt{depthInfo()} \\ \hline
+\texttt{Flying}   & \texttt{flySpeed}, \texttt{maxAltitude} & \texttt{fly(km)} & \texttt{highest(f...)} & \texttt{cloudsInfo()} \\ \hline
+\end{tabular}
+\end{center}
+
+Кожен інтерфейс також оголошує метод \texttt{name()}, який використовується в методах за
+замовчуванням; в інтерфейсі \texttt{Flying} є константа \texttt{CLOUD\_LEVEL} (поля інтерфейсу
+неявно \texttt{public static final}).
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+Клас & Реалізовані інтерфейси & Особливості \\ \hline
+\texttt{Human}    & Walking, Running, Swimming & перевизначає \texttt{maxDepth()} (вміє пірнати) \\ \hline
+\texttt{Bird}     & Walking, Flying & швидкість і висота польоту задаються в конструкторі \\ \hline
+\texttt{Beast}    & Walking, Running, Swimming & швидкість бігу задається в конструкторі \\ \hline
+\texttt{Airplane} & Flying & глибоке клонування масиву місць \\ \hline
+\texttt{Train}    & Running & перевизначає метод за замовчуванням \texttt{run()} \\ \hline
+\end{tabular}
+\end{center}
+
+Усі класи успадковують абстрактний клас \texttt{Creature}, який реалізує стандартні інтерфейси:
+\begin{itemize}
+  \item \texttt{Comparable<Creature>}~--- порівняння за максимальною швидкістю
+        (\texttt{Double.compare}), що дозволяє сортувати масив методом \texttt{Arrays.sort()};
+  \item \texttt{Cloneable}~--- метод \texttt{clone()} зроблено \texttt{public} з коваріантним типом
+        результату \texttt{Creature}, \texttt{CloneNotSupportedException} перехоплюється всередині.
+        У класі \texttt{Airplane} \texttt{clone()} перевизначено для глибокого копіювання масиву
+        \texttt{seats}: без цього копія і оригінал спільно використовували б один масив.
+\end{itemize}
+
+\textbf{Динамічна диспетчеризація.} Об'єкти зберігаються в масиві типу \texttt{Creature[]}; для
+кожного об'єкта за допомогою \texttt{instanceof} з шаблоном (pattern matching) визначається, які
+інтерфейси він реалізує, і викликаються відповідні методи через посилання типу інтерфейсу.
+Конкретна реалізація (наприклад, перевизначений \texttt{Train.run()} або \texttt{Human.maxDepth()})
+вибирається під час виконання.
+
+\section{Програмна реалізація}
+
+\javafile{Walking.java}{../src/ua/opu/slabidker/lab9/Walking.java}
+\javafile{Running.java}{../src/ua/opu/slabidker/lab9/Running.java}
+\javafile{Swimming.java}{../src/ua/opu/slabidker/lab9/Swimming.java}
+\javafile{Flying.java}{../src/ua/opu/slabidker/lab9/Flying.java}
+\javafile{Creature.java}{../src/ua/opu/slabidker/lab9/Creature.java}
+\javafile{Human.java}{../src/ua/opu/slabidker/lab9/Human.java}
+\javafile{Bird.java}{../src/ua/opu/slabidker/lab9/Bird.java}
+\javafile{Beast.java}{../src/ua/opu/slabidker/lab9/Beast.java}
+\javafile{Airplane.java}{../src/ua/opu/slabidker/lab9/Airplane.java}
+\javafile{Train.java}{../src/ua/opu/slabidker/lab9/Train.java}
+\javafile{Lab9.java}{../src/ua/opu/slabidker/lab9/Lab9.java}
+
+\section{Результати виконання}
+
+\consoleoutput{output1.txt}
+
+\end{document}

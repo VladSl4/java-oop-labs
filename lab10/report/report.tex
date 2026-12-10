@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage{labreport}
+\renewcommand{\labnumber}{10}
+\renewcommand{\labtopic}{Призначення та обробка виключень}
+
+\begin{document}
+\maketitlepage
+
+\textbf{Завдання}
+
+На підставі варіанта завдання забезпечити обробку можливих виняткових ситуацій, а також
+реалізувати свої виняткові ситуації, що відповідають логіці програми.
+
+\textbf{Завдання варіанта.} Нехай є наступні класи, що описують показ деякої модельної колекції
+відомим кутюр'є за допомогою хлопців- та дівчат-моделей: \texttt{Cuturier}, \texttt{Podium},
+\texttt{Collection}, \texttt{Models}. Нехай до показу мод були обрані деякі сукні і для кожної з
+них були обрані відповідні моделі з підходящими параметрами. Але в день показу виявилося, що одна
+з моделей набрала вагу і за параметрами вже не підходить для обраної сукні. Створити клас
+виключення, в якому реалізується обробка ситуації «Модель не підходить». Обробкою такої ситуації
+може бути заміна моделі іншою. Створити ще один клас виключення, яке може статися при обробці
+попереднього виключення, наприклад у ситуації, коли відсутня заміна. У цьому випадку обробкою
+такого виключення може бути зміна в програмі показу.
+
+\textbf{Мета роботи:} навчитися створювати власні класи виключень, генерувати і перехоплювати
+виключення, використовувати блоки \texttt{try-catch-finally}, множинний \texttt{catch},
+\texttt{try} з ресурсами та ланцюжки виключень.
+
+\section{Проєктування}
+
+\begin{center}
+\begin{tabular}{|l|>{\raggedright\arraybackslash}p{10.9cm}|}
+\hline
+Клас & Призначення \\ \hline
+\texttt{Model} & модель: ім'я, стать, зріст, вага; метод \texttt{changeWeight()}; некоректні
+параметри~--- \texttt{IllegalArgumentException} \\ \hline
+\texttt{Dress} & образ (сукня/костюм) з вимогами до моделі: стать, діапазон зросту, максимальна
+вага; \texttt{fits(model)} і \texttt{mismatch(model)}~--- пояснення невідповідності \\ \hline
+\texttt{Collection} & колекція образів кутюр'є (незмінний список назовні) \\ \hline
+\texttt{Couturier} & кутюр'є та його колекція \\ \hline
+\texttt{Podium} & показ: програма «образ $\to$ модель» (\texttt{LinkedHashMap} зберігає порядок
+виходу), резерв моделей; реалізує \texttt{AutoCloseable} \\ \hline
+\texttt{ModelNotFitException} & перевірюване виключення «Модель не підходить»; зберігає модель і
+образ \\ \hline
+\texttt{NoReplacementException} & перевірюване виключення «Немає заміни»; причиною (cause)
+містить вихідне \texttt{ModelNotFitException} \\ \hline
+\end{tabular}
+\end{center}
+
+Обидва власні виключення успадковують \texttt{Exception}, тобто є перевірюваними: компілятор
+вимагає або обробити їх, або оголосити в \texttt{throws}.
+
+\textbf{Логіка обробки} (метод \texttt{Podium.prepare()}):
+\begin{enumerate}
+  \item для кожного образу програми метод \texttt{check()} перевіряє модель і за невідповідності
+        кидає \texttt{ModelNotFitException};
+  \item у блоці \texttt{catch} виключення обробляється методом \texttt{replace()}: серед резервних
+        моделей шукається перша, що підходить; вона призначається на образ і видаляється з резерву;
+  \item якщо заміни немає, \texttt{replace()} кидає \texttt{NoReplacementException}, передаючи
+        вихідне виключення як причину (ланцюжок виключень);
+  \item вкладений \texttt{catch} обробляє його зміною програми показу: образ видаляється з
+        програми через \texttt{Iterator.remove()} (безпечне видалення під час обходу колекції).
+\end{enumerate}
+
+\textbf{Стандартні механізми.} Подіум використовується в \texttt{try} з ресурсами, тому метод
+\texttt{close()} викликається автоматично навіть при виникненні виключення. Блок \texttt{finally}
+виводить повідомлення про завершення показу. Множинний \texttt{catch
+(IllegalArgumentException | ModelNotFitException e)} обробляє однаково і помилку в даних, і
+невідповідність моделі. Призначення моделі (\texttt{assign}) кидає \texttt{ModelNotFitException}, якщо
+модель не підходить ще на етапі складання програми, та \texttt{IllegalArgumentException}, якщо образ
+не з колекції.
+
+\section{Програмна реалізація}
+
+\javafile{Model.java}{../src/ua/opu/slabidker/lab10/Model.java}
+\javafile{Dress.java}{../src/ua/opu/slabidker/lab10/Dress.java}
+\javafile{Collection.java}{../src/ua/opu/slabidker/lab10/Collection.java}
+\javafile{Couturier.java}{../src/ua/opu/slabidker/lab10/Couturier.java}
+\javafile{ModelNotFitException.java}{../src/ua/opu/slabidker/lab10/ModelNotFitException.java}
+\javafile{NoReplacementException.java}{../src/ua/opu/slabidker/lab10/NoReplacementException.java}
+\javafile{Podium.java}{../src/ua/opu/slabidker/lab10/Podium.java}
+\javafile{Lab10.java}{../src/ua/opu/slabidker/lab10/Lab10.java}
+
+\section{Результати виконання}
+
+У день показу Анна (вечірня сукня, максимум 58 кг) набрала 5 кг і була замінена резервною
+моделлю Іриною. Максим (костюм, максимум 80 кг) набрав 6 кг, а єдиний резервний хлопець Олег не
+проходить за зростом, тому виникло \texttt{NoReplacementException} і костюм виключено з програми.
+\smallconsoleoutput{output1.txt}
+
+\end{document}

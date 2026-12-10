@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage{labreport}
+\renewcommand{\labnumber}{2}
+\renewcommand{\labtopic}{Аспекти роботи з символами та рядками}
+
+\begin{document}
+\maketitlepage
+
+\textbf{Завдання}
+
+Введіть рядок. Замініть у цьому рядку всі входження цифр їх латинськими назвами. Наприклад,
+замініть \textit{1} на слово \textit{one}, \textit{2}~--- на слово \textit{two} і так далі. Результат
+виведіть на екран.
+
+\textbf{Мета роботи:} ознайомитися з символьним типом \texttt{char}, класами \texttt{String} і
+\texttt{StringBuilder}, навчитися посимвольно обробляти рядки.
+
+\section{Алгоритм розв'язання}
+
+Рядки в Java незмінні (\texttt{String} є immutable), тому послідовна заміна методом
+\texttt{replace()} для кожної з десяти цифр створювала б десять проміжних рядків. Ефективніше один
+раз пройти рядок і зібрати результат у змінюваному буфері \texttt{StringBuilder}:
+\begin{enumerate}
+  \item зчитуємо рядок цілком методом \texttt{Scanner.nextLine()} (рядок може містити пробіли);
+  \item для кожного символу \texttt{ch = s.charAt(i)} перевіряємо, чи є він цифрою:
+        \texttt{ch >= '0' \&\& ch <= '9'};
+  \item якщо так~--- дописуємо до буфера назву цифри з масиву \texttt{DIGIT\_NAMES}; індекс
+        обчислюється як \texttt{ch - '0'}, оскільки коди символів \texttt{'0'}\dots\texttt{'9'} в
+        таблиці Unicode йдуть підряд (48\dots57);
+  \item інакше дописуємо сам символ без змін;
+  \item перетворюємо буфер на рядок методом \texttt{toString()} і виводимо результат.
+\end{enumerate}
+
+Порівняння з діапазоном \texttt{'0'..'9'} використано замість \texttt{Character.isDigit()}, оскільки
+останній повертає \texttt{true} і для цифр інших писемностей (наприклад, арабсько-індійських), для
+яких масив назв не призначений. Кожна цифра замінюється окремо, тому число \texttt{12} перетворюється
+на \texttt{onetwo}. Додатково програма підраховує кількість виконаних замін.
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+Елемент & Призначення \\ \hline
+\texttt{DIGIT\_NAMES} & константний масив назв цифр (індекс = цифра) \\ \hline
+\texttt{replaceDigits(String)} & повертає новий рядок із заміненими цифрами \\ \hline
+\texttt{countDigits(String)} & кількість цифр у рядку \\ \hline
+\end{tabular}
+\end{center}
+
+\section{Програмна реалізація}
+
+\javafile{Lab2.java}{../src/ua/opu/slabidker/lab2/Lab2.java}
+
+\section{Результати виконання}
+
+\consoleoutput{output1.txt}
+Символи, що не є цифрами (кирилиця, латинська літера \texttt{B}, розділові знаки),
+залишаються без змін:
+\consoleoutput{output2.txt}
+
+\end{document}

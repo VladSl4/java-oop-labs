@@ -1,0 +1,88 @@
+% Стиль звітів з лабораторних робіт (XeLaTeX / Tectonic)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{labreport}
+
+\RequirePackage[a4paper,left=2.2cm,right=2.2cm,top=2cm,bottom=2.2cm]{geometry}
+\RequirePackage{fontspec}
+\RequirePackage{polyglossia}
+\setdefaultlanguage{ukrainian}
+\setotherlanguage{english}
+\setmainfont{Liberation Serif}
+\setmonofont{DejaVu Sans Mono}[Scale=0.9]
+
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{array,longtable,booktabs}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,positioning,calc}
+\RequirePackage{enumitem}
+\RequirePackage{titlesec}
+\RequirePackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\linespread{1.05}
+\setlength{\emergencystretch}{3em}
+\AtBeginDocument{\sloppy}
+\setlist{nosep,leftmargin=1.5em}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.3em}
+
+% ---------- лістинги (fvextra коректно працює з Unicode) ----------
+\RequirePackage{fvextra}
+\fvset{fontsize=\fontsize{8.4}{10}\selectfont, breaklines=true, breakanywhere=true, tabsize=4}
+\newcommand{\javafile}[2]{%
+  \par\smallskip{\small\texttt{#1}}\par\nobreak
+  \VerbatimInput[numbers=left, numbersep=5pt, frame=single, rulecolor=\color{black!40},
+                 framesep=2mm, xleftmargin=1.2em]{#2}}
+\newcommand{\consoleoutput}[2][]{%
+  \VerbatimInput[frame=single, rulecolor=\color{black!40}, framesep=2mm, #1]{#2}}
+\newcommand{\smallconsoleoutput}[1]{%
+  \VerbatimInput[frame=single, rulecolor=\color{black!40}, framesep=2mm,
+                 fontsize=\fontsize{7.2}{8.6}\selectfont]{#1}}
+
+% ---------- титульний лист ----------
+\newcommand{\labnumber}{}
+\newcommand{\labtopic}{}
+\newcommand{\subjectname}{Об'єктно-орієнтоване програмування на Java}
+\newcommand{\maketitlepage}{%
+  \begin{titlepage}
+    \centering
+    \vspace*{4.6cm}
+    {\fontsize{17}{20}\selectfont\bfseries Лабораторна робота № \labnumber\par}
+    \vspace{1.0cm}
+    {\fontsize{13.5}{16}\selectfont \subjectname\par}
+    \vspace{0.8cm}
+    {\normalsize «\labtopic»\par}
+    \vfill
+    \hspace*{0.56\textwidth}%
+    \begin{minipage}[t]{0.44\textwidth}
+      \small
+      \textbf{Виконав:}\\
+      студент 4 курсу\\
+      спеціальності 113 «Прикладна математика»\\
+      Слабідкер Влад
+    \end{minipage}
+    \vspace{3.4cm}
+
+    {\normalsize 2026\par}
+    \vspace*{-1.2cm}
+  \end{titlepage}
+  \setcounter{page}{1}%
+}
+
+% ---------- блок-схеми ----------
+\tikzset{
+  fc/.style={draw, minimum width=3.4cm, minimum height=0.85cm, align=center, font=\small},
+  fc-term/.style={fc, rounded rectangle},
+  fc-io/.style={fc, trapezium, trapezium left angle=70, trapezium right angle=110, trapezium stretches=true},
+  fc-proc/.style={fc, rectangle},
+  fc-dec/.style={fc, diamond, aspect=2.4, minimum width=2.6cm, inner sep=1pt},
+  fc-arrow/.style={-{Stealth[length=2.2mm]}, thin}
+}
+
+\pagestyle{plain}
+\endinput
